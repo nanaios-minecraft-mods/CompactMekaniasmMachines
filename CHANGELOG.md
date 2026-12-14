@@ -4,10 +4,10 @@
 「## <バージョン>」の節が、そのバージョンの更新履歴として CurseForge・GitHub Releases に
 公開されます（.github/workflows/publish.yml）。見出しは gradle.properties の mod_version と同じ文字列に
 してください。リリースするときは「## Unreleased」をそのバージョンに書き換えます。
-0.2.0 は CurseForge に公開済みなので、次は 0.2.1 以上にしてください。
+0.2.0 までの履歴は CurseForge の各バージョンのページにあります。
 -->
 
-## Unreleased
+## 0.2.1
 
 - Fixed the Thermal Evaporation machine's item slots not working (they were missing from the GUI, could not move fluids with buckets and were not saved).
 - Fixed a server crash in the Fission Reactor when `burnRate` is set higher than `tankCapacity` in the config.
