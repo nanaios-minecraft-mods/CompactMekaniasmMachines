@@ -18,7 +18,6 @@ public class CompactMekanismMachinesStorageConfig extends BaseMekanismConfig {
     public final CachedLongValue cfrWasteTankCapacity;
     public final CachedLongValue cfrMaxBurnRate;
     public final CachedLongValue cfrEnergyCapacity;
-    public final CachedLongValue turbineEnergy;
     public final CachedLongValue turbineChemicalCapacity;
     public final CachedIntValue turbineFluidCapacity;
     public final CachedLongValue turbineEnergyCapacity;
@@ -38,7 +37,8 @@ public class CompactMekanismMachinesStorageConfig extends BaseMekanismConfig {
         this.cfrCoolantChemicalTankCapacity = CachedLongValue.wrap(this, builder.comment("The capacity in mB of the chemical coolant tank of fuel in the Compact Fission Reactor").defineInRange("chemicalCoolantTankCapacity", 18000000000L, 1L, Long.MAX_VALUE));
         this.cfrCoolantFluidTankCapacity = CachedIntValue.wrap(this, builder.comment("The capacity in mB of the fluid coolant tank of fuel in the Compact Fission Reactor").defineInRange("fluidCoolantTankCapacity", Integer.MAX_VALUE, 1, Integer.MAX_VALUE));
         this.cfrHeatedCoolantTankCapacity = CachedLongValue.wrap(this,builder.comment("The capacity in mB of the heated coolant tank of fuel in the Compact Fission Reactor").defineInRange("heatedCoolantTankCapacity", 18000000000L, 1L, Long.MAX_VALUE));
-        this.cfrWasteTankCapacity = CachedLongValue.wrap(this,builder.comment("The capacity in mB of the waste tank of fuel in the Compact Fission Reactor").defineInRange("tankCapacity", 18000000L, 1920L, Long.MAX_VALUE));
+        //Own key: this used "tankCapacity" too, so the fuel tank and the waste tank shared one value and could not be set apart
+        this.cfrWasteTankCapacity = CachedLongValue.wrap(this,builder.comment("The capacity in mB of the waste tank in the Compact Fission Reactor").defineInRange("wasteTankCapacity", 18000000L, 1920L, Long.MAX_VALUE));
         this.cfrMaxBurnRate = CachedLongValue.wrap(this, builder.comment("Max fuel consume per tick of Compact Fission Reactor").defineInRange("burnRate",1920,1,Long.MAX_VALUE));
         this.cfrEnergyCapacity = CachedLongValue.wrap(this, builder.comment("Energy Capacity of Compact Fission Reactor").defineInRange("energyCapacity",2500000000L,1L,Long.MAX_VALUE));
         this.cfrHeatTankCapacity = CachedDoubleValue.wrap(this, builder.comment("The heat capacity of Compact Fission Reactor")
@@ -46,8 +46,9 @@ public class CompactMekanismMachinesStorageConfig extends BaseMekanismConfig {
         builder.pop();
 
         builder.comment("CompactFissionReactor Settings").push("compact turbine");
-        this.turbineEnergy = CachedLongValue.wrap(this,builder.comment("Max Output of Compact Industrial Turbine","maxOutput").defineInRange("maxOutput",2000000000000L,1L,Long.MAX_VALUE));
-        this.turbineChemicalCapacity = CachedLongValue.wrap(this,builder.comment("chemical Tank Capacity  of Compact Industrial Turbine","maxOutput").defineInRange("maxOutput",2000000000000L,1L,Long.MAX_VALUE));
+        //"maxOutput" was defined twice (an unused turbineEnergy value and this one), and the later definition always won.
+        // The unused value is gone; the key is kept so existing configs keep their steam tank capacity.
+        this.turbineChemicalCapacity = CachedLongValue.wrap(this,builder.comment("Steam (chemical) tank capacity of the Compact Industrial Turbine").defineInRange("maxOutput",2000000000000L,1L,Long.MAX_VALUE));
         this.turbineEnergyCapacity = CachedLongValue.wrap(this,builder.comment("Energy Capacity of Compact Industrial Turbine").defineInRange("chemicalTankCapacity",2000000000000L,0L,Long.MAX_VALUE));
         this.turbineFluidCapacity = CachedIntValue.wrap(this,builder.comment("Fluid Tank Capacity of Compact Industrial Turbine").defineInRange("fluidTankCapacity",Integer.MAX_VALUE,0,Integer.MAX_VALUE));
         this.turbineEnergyMultiply = CachedDoubleValue.wrap(this,builder.comment("turbine energy production rate magnification").defineInRange("energyMagnification",25600000,0,Double.MAX_VALUE));

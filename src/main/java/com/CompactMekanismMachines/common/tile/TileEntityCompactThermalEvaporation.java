@@ -23,6 +23,8 @@ import mekanism.common.capabilities.holder.fluid.FluidTankHelper;
 import mekanism.common.capabilities.holder.fluid.IFluidTankHolder;
 import mekanism.common.capabilities.holder.heat.HeatCapacitorHelper;
 import mekanism.common.capabilities.holder.heat.IHeatCapacitorHolder;
+import mekanism.common.capabilities.holder.slot.IInventorySlotHolder;
+import mekanism.common.capabilities.holder.slot.InventorySlotHelper;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.inventory.container.slot.ContainerSlotType;
 import mekanism.common.inventory.container.sync.dynamic.ContainerSync;
@@ -59,10 +61,11 @@ public class TileEntityCompactThermalEvaporation extends TileEntityConfigurableM
     public BasicFluidTank inputTank;
     @ContainerSync
     public BasicFluidTank outputTank;
-    final FluidInventorySlot inputInputSlot;
-    final OutputInventorySlot outputInputSlot;
-    final FluidInventorySlot inputOutputSlot;
-    final OutputInventorySlot outputOutputSlot;
+    //Assigned in getInitialInventory, which TileEntityMekanism's constructor calls, so these cannot be final
+    FluidInventorySlot inputInputSlot;
+    OutputInventorySlot outputInputSlot;
+    FluidInventorySlot inputOutputSlot;
+    OutputInventorySlot outputOutputSlot;
     @ContainerSync
     public double lastEnvironmentLoss;
     @ContainerSync
@@ -90,18 +93,10 @@ public class TileEntityCompactThermalEvaporation extends TileEntityConfigurableM
     public TileEntityCompactThermalEvaporation(BlockPos pos, BlockState state){
         super(CompactBlocks.COMPACT_THERMAL_EVAPORATION, pos, state);
 
-        System.out.println("run [TileEntityCompactThermalEvaporation]");
-
         recipeCacheLookupMonitor = new RecipeCacheLookupMonitor<>(this);
         inputHandler = InputHelper.getInputHandler(inputTank, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_INPUT);
         outputHandler = OutputHelper.getOutputHandler(outputTank, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_OUTPUT_SPACE);
         recheckAllRecipeErrors = TileEntityRecipeMachine.shouldRecheckAllErrors(this);
-        inputInputSlot = FluidInventorySlot.fill(inputTank, this, 28, 20);
-        outputInputSlot = OutputInventorySlot.at(this, 28, 51);
-        inputOutputSlot = FluidInventorySlot.drain(outputTank, this, 132, 20);
-        outputOutputSlot = OutputInventorySlot.at(this, 132, 51);
-        inputInputSlot.setSlotType(ContainerSlotType.INPUT);
-        inputOutputSlot.setSlotType(ContainerSlotType.INPUT);
 
         ConfigInfo fluidConfig = configComponent.getConfig(TransmissionType.FLUID);
         if (fluidConfig !=null){
@@ -121,6 +116,22 @@ public class TileEntityCompactThermalEvaporation extends TileEntityConfigurableM
 
         builder.addTank(inputTank = new FluidTank(() -> 1800000, ConstantPredicates.internalOnly(), ConstantPredicates.alwaysTrueBi(), this::containsRecipe, createSaveAndComparator()));
         builder.addTank(outputTank = new FluidTank(() -> 1800000, ConstantPredicates.alwaysTrueBi(), ConstantPredicates.internalOnly(), (fluidStack -> true), this));
+        return builder.build();
+    }
+
+    @NotNull
+    @Override
+    protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
+        //These slots used to be created in the constructor without being added to any holder, so the machine had no
+        // inventory at all: the gui showed no slots, buckets could not be used and nothing was saved.
+        //TileEntityMekanism creates the fluid tanks before the inventory, so the tanks already exist here.
+        InventorySlotHelper builder = InventorySlotHelper.forSide(this::getDirection);
+        builder.addSlot(inputInputSlot = FluidInventorySlot.fill(inputTank, listener, 28, 20));
+        builder.addSlot(outputInputSlot = OutputInventorySlot.at(listener, 28, 51));
+        builder.addSlot(inputOutputSlot = FluidInventorySlot.drain(outputTank, listener, 132, 20));
+        builder.addSlot(outputOutputSlot = OutputInventorySlot.at(listener, 132, 51));
+        inputInputSlot.setSlotType(ContainerSlotType.INPUT);
+        inputOutputSlot.setSlotType(ContainerSlotType.INPUT);
         return builder.build();
     }
 
