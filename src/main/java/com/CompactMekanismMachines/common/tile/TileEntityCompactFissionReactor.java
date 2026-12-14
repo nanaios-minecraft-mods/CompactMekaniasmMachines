@@ -242,7 +242,9 @@ public class TileEntityCompactFissionReactor extends TileEntityConfigurableMachi
 
     private void burnFuel() {
         //燃焼効率を1あげるのに必要な燃料量
-        long fuelPerEfficiency = fuelTank.getCapacity() / CompactMekanismMachinesConfig.storage.cfrMaxBurnRate.get();
+        //At least 1: with burnRate set higher than tankCapacity in the config this was 0, and Math.ceilDiv below threw
+        // "ArithmeticException: / by zero" on every tick of a fueled reactor.
+        long fuelPerEfficiency = Math.max(1L, fuelTank.getCapacity() / CompactMekanismMachinesConfig.storage.cfrMaxBurnRate.get());
         //燃焼効率の自動計算
         long rate = Math.ceilDiv(fuelTank.getStored(),fuelPerEfficiency);
 
