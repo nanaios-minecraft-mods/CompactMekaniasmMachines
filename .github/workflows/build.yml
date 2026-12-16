@@ -1,12 +1,15 @@
-# プルリクエストと 1.21.1 への push でビルドが通るかを確かめます（公開はしません）。
-# 公開は publish.yml（release/1.21.1 への push）です。
+# ビルドの確認（中身は nanaios-minecraft-mods/mod-ci の共通ワークフロー）
+#
+# MC バージョン名のブランチ（1.20.1 など）への push と、すべての PR でビルドします。公開はしません。
+# release/* 宛ての PR では、公開前のチェック（ブランチ名、公開済みかどうか、CHANGELOG）もします。
 name: Build
 
 on:
-  pull_request:
   push:
     branches:
-      - 1.21.1
+      - '[0-9]*'
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,33 +20,4 @@ concurrency:
 
 jobs:
   build:
-    name: Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      # gradle-wrapper.jar はコミットされていないので gradlew は使わず、wrapper の設定と同じバージョンの Gradle を用意する
-      - name: Read the Gradle version
-        id: gradle
-        run: |
-          version="$(tr -d '\r' < gradle/wrapper/gradle-wrapper.properties | sed -nE 's#^distributionUrl=.*/gradle-(.+)-(bin|all)\.zip$#\1#p')"
-          if [ -z "$version" ]; then
-            echo "::error::gradle-wrapper.properties から Gradle のバージョンを読み取れませんでした。"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: ${{ steps.gradle.outputs.version }}
-
-      - name: Build
-        run: gradle build
+    uses: nanaios-minecraft-mods/mod-ci/.github/workflows/build.yml@v1
